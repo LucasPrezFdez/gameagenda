@@ -15,6 +15,12 @@ export interface AccountRecord {
   readonly steamAuto: boolean;
   /** La última vez que este dispositivo pidió la biblioteca a Steam (ms), o `null`. */
   readonly steamCheckedAt: number | null;
+  /**
+   * El último repaso completo de los logros de Steam en este dispositivo (ms): la biblioteca y los
+   * logros que tocaban llegaron enteros y lo nuevo se guardó. `null` si aún no hay ninguno, o tras
+   * vincular: el siguiente es de todo lo jugado.
+   */
+  readonly steamAchievementsAt: number | null;
 }
 
 export const EMPTY_ACCOUNT: AccountRecord = {
@@ -22,20 +28,25 @@ export const EMPTY_ACCOUNT: AccountRecord = {
   steamLinked: false,
   steamAuto: true,
   steamCheckedAt: null,
+  steamAchievementsAt: null,
 };
+
+/** Un instante guardado (ms), o `null` si no lo es. */
+function instant(value: unknown): number | null {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : null;
+}
 
 export function parseAccountRecord(value: unknown): AccountRecord {
   if (typeof value !== 'object' || value === null) return EMPTY_ACCOUNT;
-  const { email, steamLinked, steamAuto, steamCheckedAt } = value as Record<string, unknown>;
+  const { email, steamLinked, steamAuto, steamCheckedAt, steamAchievementsAt } = value as Record<
+    string,
+    unknown
+  >;
   return {
     email: typeof email === 'string' && email !== '' ? email : null,
     steamLinked: steamLinked === true,
     steamAuto: steamAuto !== false,
-    steamCheckedAt:
-      typeof steamCheckedAt === 'number' &&
-      Number.isSafeInteger(steamCheckedAt) &&
-      steamCheckedAt >= 0
-        ? steamCheckedAt
-        : null,
+    steamCheckedAt: instant(steamCheckedAt),
+    steamAchievementsAt: instant(steamAchievementsAt),
   };
 }

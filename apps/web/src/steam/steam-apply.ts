@@ -93,8 +93,8 @@ export function typeCandidates(
 }
 
 /**
- * Por qué juegos preguntar los logros: jugados, con estadísticas, no Platinado ya en la agenda y
- * que no sean software.
+ * Por qué juegos preguntar los logros: jugados, con estadísticas, ni Platinado ya en la agenda ni
+ * quitados de ella (el plan se los salta), y que no sean software.
  */
 export function achievementCandidates(
   library: SteamLibrary,
@@ -105,6 +105,7 @@ export function achievementCandidates(
     .filter((game) => {
       if (game.minutes <= 0 || !game.stats || software.has(game.appid)) return false;
       const entry = get(`steam:${game.appid}`);
+      if (entry !== undefined && entry.deletedAt !== null) return false;
       return !(isLive(entry) && entry.flags.platinum === true);
     })
     .map((game) => game.appid);

@@ -114,7 +114,13 @@ export function SteamImport(): JSX.Element {
   const [link, setLink] = useState(true);
   const flow = steamImportFlow({
     agenda,
-    onLinked: () => void sync.updateLocalAccount({ steamLinked: true, steamCheckedAt: Date.now() }),
+    onLinked: () =>
+      void sync.updateLocalAccount({
+        steamLinked: true,
+        steamCheckedAt: Date.now(),
+        steamAchievementsAt: null,
+      }),
+    onAchievementsChecked: (at) => void sync.updateLocalAccount({ steamAchievementsAt: at }),
     catalogTitles: async (appids) => {
       const { found } = await search.lookup(appids);
       // Como `displayName` de la paleta (no se importa: partiría el JS inicial en *chunks*).

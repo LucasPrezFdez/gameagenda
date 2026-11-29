@@ -199,7 +199,8 @@ export interface SyncService {
   localAccount(): Promise<AccountRecord>;
   /**
    * Cambia lo que este dispositivo sabe de la cuenta: «Actualizar sola» (`steamAuto`), si hay
-   * vínculo con Steam y cuándo se trajo la biblioteca por última vez. Sin IndexedDB, nada.
+   * vínculo con Steam, cuándo se trajo la biblioteca por última vez y cuándo se repasaron los
+   * logros. Sin IndexedDB, nada.
    */
   updateLocalAccount(patch: Partial<Omit<AccountRecord, 'email'>>): Promise<void>;
   /**

@@ -26,14 +26,15 @@ import {
 
 export type { Inline } from './controller.ts';
 
-export const LEGAL_VERSION = '6';
+export const LEGAL_VERSION = '7';
 /**
  * Día de esta versión de los textos (dd-mm-aaaa). La 2 añade «Importar desde Steam» (ADR-012); la
  * 3, los logros y el pase de la importación (parte 3); la 4, las llaves de acceso (ADR-013); la 5,
  * la pregunta a la tienda de Steam de qué es software al importar (DECISIONES §10.57); la 6, la
- * cuenta con email y contraseña y Steam vinculado (ADR-014).
+ * cuenta con email y contraseña y Steam vinculado (ADR-014); la 7, de qué juegos se repasan los
+ * logros con Steam vinculado (DECISIONES §10.61).
  */
-export const LEGAL_UPDATED = '26-11-2026';
+export const LEGAL_UPDATED = '29-11-2026';
 
 /**
  * Lo más que guarda D1 el SteamID64 de un login con Steam: los 10 min del ticket
@@ -252,7 +253,7 @@ export function privacyPolicy(c: Controller = CONTROLLER): LegalDocument {
           ),
           list(
             'Guardamos el número de tu cuenta de Steam (SteamID64) con tu agenda sincronizada, cuándo la vinculaste y cuándo se trajo tu biblioteca por última vez. No guardamos tu nombre, tu avatar ni tu biblioteca.',
-            'Una vez al día como mucho, al abrir la app en un dispositivo sincronizado con «Actualizar sola» encendido, nuestro servidor le pide a Steam tu biblioteca y los logros de lo que has jugado hace poco, y se los pasa a tu dispositivo sin guardarlos, como al importar. Tu dispositivo añade lo nuevo y te avisa, con «Deshacer».',
+            'Una vez al día como mucho, al abrir la app en un dispositivo sincronizado con «Actualizar sola» encendido, nuestro servidor le pide a Steam tu biblioteca y los logros de lo que has jugado desde la última vez (la primera, de todo lo que has jugado) y de lo nuevo, y se los pasa a tu dispositivo sin guardarlos, como al importar. Tu dispositivo añade lo nuevo y te avisa, con «Deshacer».',
             'Puedes apagar «Actualizar sola» en cada dispositivo, o desvincular tu cuenta de Steam en Ajustes › Cuenta y sincronización. Al desvincularla, o al borrar la agenda sincronizada, el número de tu cuenta se borra.',
           ),
           p('Base: el servicio que pides al vincularla (art. 6.1.b del RGPD).'),

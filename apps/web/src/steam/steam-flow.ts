@@ -88,6 +88,11 @@ export interface SteamFlowDeps {
   readonly applyOptions?: ApplyOptions;
   /** Tras vincular la cuenta de Steam a la agenda (ADR-014): para apuntarlo en `meta.account`. */
   readonly onLinked?: () => void;
+  /**
+   * Tras vincular y aplicar con todos los lotes de logros contestados: la actualización diaria ya
+   * no repasa lo jugado bastante antes de `at` (ms; parte 4).
+   */
+  readonly onAchievementsChecked?: (at: number) => void;
 }
 
 /** Lo traído, mientras dura el resumen (con el *chunk* de la parte 3, ya cargado). */
@@ -99,6 +104,8 @@ interface Fetched {
   readonly unknown: number;
   /** Lo que la tienda de Steam da como software (DECISIONES §10.57). */
   readonly software: ReadonlySet<number>;
+  /** Cuándo se empezaron a mirar los logros (ms), o `null` si algún lote quedó sin respuesta. */
+  readonly checkedAt: number | null;
 }
 
 /** Una petición que no contesta en este tiempo cuenta como sin red (`redeem` espera a Steam). */
@@ -343,6 +350,7 @@ export class SteamImportFlow {
       return;
     }
     if (generation !== this.generation) return;
+    const startedAt = (this.deps.now ?? Date.now)();
     const gathered = await gatherSteamData({
       request: (path, body) => this.request(path, body),
       mod,
@@ -353,7 +361,8 @@ export class SteamImportFlow {
       onProgress: (done, total) => this.set({ kind: 'checking', done, total }),
     });
     if (gathered === null) return;
-    this.fetched = { mod, library, ...gathered };
+    const { complete, ...data } = gathered;
+    this.fetched = { mod, library, ...data, checkedAt: complete ? startedAt : null };
     this.showReview(false);
   }
 
@@ -407,6 +416,7 @@ export class SteamImportFlow {
     const agenda = this.deps.agenda;
     if (this.state.kind !== 'review' || fetched === null || agenda === undefined) return;
     const generation = this.generation;
+    const linking = this.linking;
     const { mod } = fetched;
     // Con la agenda de ahora: lo apuntado mientras se miraba el resumen no se pisa.
     const plan = this.plan(fetched, this.state.withWishlist);
@@ -428,6 +438,9 @@ export class SteamImportFlow {
     }
     // Lo traído ya no hace falta: el pase y la biblioteca se olvidan.
     this.fetched = null;
+    if (linking && fetched.checkedAt !== null) {
+      this.deps.onAchievementsChecked?.(fetched.checkedAt);
+    }
     this.undoImport = outcome.undo;
     if (generation !== this.generation) return;
     this.set({ kind: 'applied', counts: plan.counts, canUndo: outcome.undo !== null });
@@ -483,8 +496,8 @@ export interface GatherOptions {
   readonly agenda: SteamAgenda;
   readonly catalogTitles?: (appids: readonly number[]) => Promise<ReadonlyMap<number, string>>;
   /**
-   * Solo los logros de los juegos jugados desde este instante (ms): la actualización diaria
-   * (ADR-014) no vuelve a preguntar por toda la biblioteca.
+   * Solo los logros de los juegos jugados desde este instante (ms) y de los que aún no están en la
+   * agenda: la actualización diaria (ADR-014) no vuelve a preguntar por toda la biblioteca.
    */
   readonly playedSince?: number;
   /** ¿Sigue valiendo lo que se está haciendo? Si no, se para y devuelve `null`. */
@@ -497,6 +510,8 @@ export interface Gathered {
   readonly titles: ReadonlyMap<number, string>;
   readonly unknown: number;
   readonly software: ReadonlySet<number>;
+  /** Todos los lotes de logros han tenido respuesta (aunque algún juego los tenga ocultos). */
+  readonly complete: boolean;
 }
 
 /**
@@ -544,9 +559,15 @@ export async function gatherSteamData(o: GatherOptions): Promise<Gathered | null
   const played = new Map(library.owned.map((game) => [game.appid, game.lastPlayedAt]));
   const candidates = mod
     .achievementCandidates(library, (id) => agenda.get(id), software)
-    .filter((appid) => since === undefined || (played.get(appid) ?? 0) >= since);
+    .filter(
+      (appid) =>
+        since === undefined ||
+        (played.get(appid) ?? 0) >= since ||
+        !isLive(agenda.get(`steam:${appid}`)),
+    );
   const platinum = new Map<number, number | null>();
   let unknown = 0;
+  let complete = true;
   o.onProgress?.(0, candidates.length);
   for (let start = 0; start < candidates.length; start += STEAM_ACHIEVEMENTS_BATCH) {
     const batch = candidates.slice(start, start + STEAM_ACHIEVEMENTS_BATCH);
@@ -565,6 +586,7 @@ export async function gatherSteamData(o: GatherOptions): Promise<Gathered | null
     // Sin respuesta (sin red, el tope del día, el pase caducado…): se sigue sin los que faltan.
     if (games === null) {
       unknown += candidates.length - start;
+      complete = false;
       break;
     }
     for (const game of games) {
@@ -579,7 +601,7 @@ export async function gatherSteamData(o: GatherOptions): Promise<Gathered | null
       candidates.length,
     );
   }
-  return { platinum, titles, unknown, software };
+  return { platinum, titles, unknown, software, complete };
 }
 
 let shared: SteamImportFlow | null = null;
@@ -587,7 +609,7 @@ let shared: SteamImportFlow | null = null;
 /** Lo que pone la app al crearlo (parte 3): la agenda y los títulos del catálogo. */
 export type SteamFlowServices = Pick<
   SteamFlowDeps,
-  'agenda' | 'catalogTitles' | 'fallbackTitle' | 'onLinked'
+  'agenda' | 'catalogTitles' | 'fallbackTitle' | 'onLinked' | 'onAchievementsChecked'
 >;
 
 /**

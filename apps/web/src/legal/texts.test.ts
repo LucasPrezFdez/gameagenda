@@ -146,6 +146,7 @@ describe('textos legales', () => {
       'Número de tu cuenta de Steam vinculada',
       'Hasta que la desvincules o borres la agenda',
       'Una vez al día como mucho',
+      'los logros de lo que has jugado desde la última vez (la primera, de todo lo que has jugado)',
     ]) {
       expect(text, needed).toContain(needed);
     }

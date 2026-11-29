@@ -507,7 +507,10 @@ test('Steam vinculado (ADR-014): la casilla vincula la cuenta; en Ajustes se act
   await button(page, 'Aplicar').click();
   await expect(steamStatus(page)).toContainText('Hecho: 4 juegos añadidos a tu lista.');
   await expect(steamStatus(page)).toContainText('Tu cuenta de Steam ha quedado vinculada');
-  await expect.poll(() => storedMeta(page, 'account')).toMatchObject({ steamLinked: true });
+  // Vinculada, y con el repaso de los logros apuntado: no se repite entero al día siguiente.
+  await expect
+    .poll(() => storedMeta(page, 'account'))
+    .toMatchObject({ steamLinked: true, steamAchievementsAt: expect.any(Number) });
 
   // En Ajustes › Cuenta y sincronización: vinculada, y «Actualizar ahora» espera sus 20 h.
   await page.goto('/ajustes/sincronizacion');

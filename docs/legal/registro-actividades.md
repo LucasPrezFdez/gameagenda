@@ -2,7 +2,7 @@
 
 Registro del art. 30 RGPD. Es obligatorio aunque el proyecto sea pequeño, porque la exención del art. 30.5 no cubre los tratamientos habituales (§11.2 de `prototipe.md`). Es un documento interno y no se publica. Lo que ven los usuarios está en la política de privacidad (`apps/web/src/legal/texts.ts`, en `/privacidad`).
 
-- **Versión:** 6, del 26-11-2026, con la versión 6 de los textos legales: añade la actividad 8, la cuenta con email y contraseña, y la 9, Steam vinculado (ADR-014); la actividad 1 ya no dice «no hay email ni contraseña», y la 5 cuenta el freno de las entradas con contraseña. La 5, del 21-11-2026, con la versión 5: la actividad 6 cuenta la pregunta a la tienda de Steam de qué apps son software (DECISIONES §10.57). La 4, del 20-11-2026, con la versión 4: añade la actividad 7, las llaves de acceso (ADR-013). La 3, del mismo día, con la versión 3: la actividad 6 cuenta los logros y el pase de la importación (Fase 2, parte 3). La 2, del 19-11-2026, añadió la actividad 6, «Importar desde Steam» (ADR-012). La 1, del 08-11-2026, iba con la versión 1 (M4, CA4.7).
+- **Versión:** 7, del 29-11-2026, con la versión 7 de los textos legales: la actividad 9 cuenta de qué juegos se repasan los logros (DECISIONES §10.61). La 6, del 26-11-2026, con la versión 6: añade la actividad 8, la cuenta con email y contraseña, y la 9, Steam vinculado (ADR-014); la actividad 1 ya no dice «no hay email ni contraseña», y la 5 cuenta el freno de las entradas con contraseña. La 5, del 21-11-2026, con la versión 5: la actividad 6 cuenta la pregunta a la tienda de Steam de qué apps son software (DECISIONES §10.57). La 4, del 20-11-2026, con la versión 4: añade la actividad 7, las llaves de acceso (ADR-013). La 3, del mismo día, con la versión 3: la actividad 6 cuenta los logros y el pase de la importación (Fase 2, parte 3). La 2, del 19-11-2026, añadió la actividad 6, «Importar desde Steam» (ADR-012). La 1, del 08-11-2026, iba con la versión 1 (M4, CA4.7).
 - **Cómo se hizo:** a partir de la estructura de Facilita RGPD de la AEPD, para tratamientos de bajo riesgo.
 - **Revisión:** cada vez que cambie qué datos se tratan, para qué, con quién o durante cuánto tiempo. Hay que cambiar a la vez este registro, la política y su `LEGAL_VERSION`.
 
@@ -117,11 +117,11 @@ Registro del art. 30 RGPD. Es obligatorio aunque el proyecto sea pequeño, porqu
 | Finalidad | Que la lista del usuario se ponga al día sola con su biblioteca de Steam, sin volver a iniciar sesión en Steam |
 | Base jurídica | Art. 6.1.b RGPD: lo pide el usuario al marcar «Vincular a mi cuenta y actualizar sola cada día» al importar |
 | Interesados | Usuarios de la sincronización (actividad 1) que vinculan su cuenta de Steam |
-| Datos | El SteamID64 de la cuenta vinculada, cuándo se vinculó y cuándo se trajo la biblioteca por última vez. La biblioteca y los logros pasan por el servidor como en la actividad 6, sin guardarse. En el dispositivo, si «Actualizar sola» está encendido y cuándo se miró por última vez |
+| Datos | El SteamID64 de la cuenta vinculada, cuándo se vinculó y cuándo se trajo la biblioteca por última vez. La biblioteca y los logros pasan por el servidor como en la actividad 6, sin guardarse. En el dispositivo, si «Actualizar sola» está encendido, cuándo se miró por última vez y cuándo se repasaron los logros |
 | Destinatarios | Cloudflare, Inc., como encargado. Valve Corporation recibe el SteamID64 cuando el servidor le pide la biblioteca y los logros, como en la actividad 6 |
 | Transferencias | Como en la actividad 6 |
 | Plazos | Hasta que el usuario la desvincula o borra la agenda (en cascada, y a los 13 meses sin sincronizar). Time Travel de D1 conserva lo borrado 7 días |
-| Medidas de seguridad | Solo con la cookie de un dispositivo de la agenda. Como mucho una actualización cada 20 h por agenda, y los logros solo de lo jugado en los últimos 14 días; cuentan en el tope diario de llamadas a Steam. Interruptores `ACCOUNTS_ENABLED` y `STEAM_ENABLED`. ADR-014 |
+| Medidas de seguridad | Solo con la cookie de un dispositivo de la agenda. Como mucho una actualización cada 20 h por agenda, y los logros solo de lo jugado desde el último repaso del dispositivo (con 14 días de margen; el primero, de todo lo jugado) y de lo que aún no está en la agenda; cuentan en el tope diario de llamadas a Steam. Interruptores `ACCOUNTS_ENABLED` y `STEAM_ENABLED`. ADR-014 |
 
 ## Lo que no se trata
 

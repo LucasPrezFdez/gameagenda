@@ -52,7 +52,7 @@ export const META_KEYS = {
   resolveAsked: 'resolveAsked',
   /**
    * Cuentas (ADR-014): lo que este dispositivo sabe de la cuenta, `{email, steamLinked, steamAuto,
-   * steamCheckedAt}` (ver `src/sync/account-state.ts`). Se borra con `syncState`.
+   * steamCheckedAt, steamAchievementsAt}` (ver `src/sync/account-state.ts`). Se borra con `syncState`.
    */
   account: 'account',
 } as const;
