@@ -35,8 +35,11 @@ export interface SearchTestOptions {
 }
 
 export interface SearchTestHandle {
-  /** Suelta el Worker parado con `hold`. */
-  release(): void;
+  /**
+   * Suelta el Worker parado con `hold`; con `until`, se vuelve a parar ahí. Con el mini-catálogo,
+   * un bloque del Worker puede ir de `boot` a `full`: quien quiera ver `scan` se para en él.
+   */
+  release(until?: 'scan'): void;
   /** Tiempo de cada consulta dentro del Worker (`results.ms`), para las mediciones a mano. */
   readonly workerMs: number[];
   /** El último `status` del Worker (estado, versión y `error` del catálogo). */
@@ -63,7 +66,7 @@ export function withTestHooks(worker: Worker, transport: SearchTransport): Searc
   });
   let status: StatusMessage | null = null;
   const handle: SearchTestHandle = {
-    release: () => control({ type: 'test', hold: null }),
+    release: (until) => control({ type: 'test', hold: until ?? null }),
     workerMs: [],
     get status() {
       return status;

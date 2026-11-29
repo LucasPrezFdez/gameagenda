@@ -286,6 +286,9 @@ test('con el núcleo de arranque del mini-catálogo, sin `context.route` (tambi�
   await expect(page.getByText(BOOT_HINT)).toBeVisible();
   await page.keyboard.press('Escape');
 
+  // `scan` se ve con el gancho: con el mini-catálogo, un bloque del Worker puede llegar a `full`.
+  await releaseCatalog(page, 'scan');
+  await waitForState(page, 'scan');
   await releaseCatalog(page);
   await waitForSearch(page, 'full');
   expect(await catalogStates(page)).toEqual(['none', 'boot', 'scan', 'full']);

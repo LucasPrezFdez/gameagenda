@@ -41,7 +41,8 @@ declare global {
   var __GA_SEARCH_TEST__: SearchTestOptions | undefined;
   var __gaSearchTest:
     | {
-        release(): void;
+        /** Suelta el Worker parado con `hold`; con `until`, se vuelve a parar ahí. */
+        release(until?: 'scan'): void;
         readonly workerMs: number[];
         readonly status: CatalogStatus | null;
         /** Los estados por los que ha pasado el Worker, sin repetir el anterior. */
@@ -121,9 +122,9 @@ export async function waitForState(
   await expect.poll(async () => (await catalogStatus(page))?.state, options).toBe(state);
 }
 
-/** Suelta el Worker parado con `hold`: sigue construyendo el índice. */
-export async function releaseCatalog(page: Page) {
-  await page.evaluate(() => globalThis.__gaSearchTest?.release());
+/** Suelta el Worker parado con `hold`: sigue construyendo el índice, hasta `until` si se da. */
+export async function releaseCatalog(page: Page, until?: 'scan') {
+  await page.evaluate((stop) => globalThis.__gaSearchTest?.release(stop), until);
 }
 
 /** Espera a que la búsqueda llegue a `state` (medidas `search:ready` y `search:full`). */
