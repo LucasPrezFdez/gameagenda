@@ -350,7 +350,7 @@ El usuario dio el visto bueno a la propuesta y pidió hacerlo todo de una vez (�
   - tras una **ronda buena de la sincronización en esta sesión**. Así lo quitado en otro dispositivo ya ha llegado: si no, la importación lo volvería a añadir con una HLC más nueva, y ganaría;
   - cada 24 h si el dispositivo sabe que hay vínculo, y cada 7 días si no lo sabe (por si se vinculó desde otro dispositivo);
   - la hora se apunta antes de pedir nada.
-- **Los logros, al actualizar sola,** son de lo jugado en los últimos 14 días (`RECENT_PLAY_MS`) y no «desde la última actualización». Si un día se pierde (la app se cierra a medias), no se queda ningún juego sin mirar.
+- **Los logros, al actualizar sola,** son de lo jugado en los últimos 14 días (`RECENT_PLAY_MS`) y no «desde la última actualización». Si un día se pierde (la app se cierra a medias), no se queda ningún juego sin mirar. **Cambia el 29-11-2026 (DECISIONES §10.61):** con más de 14 días sin abrir la app sí se quedaban. Ahora son de lo jugado desde el último repaso completo del dispositivo (`meta.account.steamAchievementsAt`), menos 14 días de margen, y de lo que aún no está en la agenda; sin repaso anterior, de todo lo jugado.
 - **Lo quitado no vuelve,** pero las lápidas de `steam:` no se quedan enteras para siempre:
   - a los 90 días, D1 les quita el contenido y deja `deletedAt` y `mergedInto`, que es lo mismo que sube `uploadOf` de una lápida purgable. Solo queda el id (el `appid`) y la fecha;
   - fuerza el `reset` de siempre, y una lápida ya reducida no se vuelve a tocar;

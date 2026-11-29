@@ -8,6 +8,7 @@ Cambios de GameAgenda por versión. Cada hito cierra una versión SemVer 0.x (§
 
 #### Para el usuario
 
+- **Política de privacidad, versión 7** (29-11-2026, en la rama `steam-parte-4`; DECISIONES §10.61): con Steam vinculado, de qué juegos se miran los logros en la actualización diaria. El registro de actividades, también en la 7.
 - **Cuentas con email y contraseña** (26-11-2026; ADR-014, DECISIONES §10.58): en Ajustes › Cuenta y sincronización, «Crear cuenta» e «Iniciar sesión», como en cualquier web, para tener tus juegos en el móvil y en el PC. Es opcional: la app funciona igual sin cuenta, y siguen valiendo los códigos y las llaves de acceso. Tu contraseña nunca sale de tu dispositivo, y del email solo guardamos una huella. No enviamos correos: si olvidas la contraseña, entras con una llave o con tu código de recuperación y la cambias. Con sesión, cambias la contraseña o el email, o los quitas; «Desemparejar este dispositivo» pasa a ser «Cerrar sesión».
 - **«Cuenta» en la barra lateral** (26-11-2026; en producción desde el 26-11-2026; ADR-014): en el PC, entre Catálogo y Ajustes, lleva a Ajustes › Cuenta y sincronización. En el móvil, en «Más opciones».
 - **Steam vinculado, que se pone al día solo** (26-11-2026; ADR-014): al importar desde Steam con la sincronización activa, «Vincular a mi cuenta y actualizar sola cada día». Una vez al día, al abrir la app, entran solos los juegos nuevos y los platinados de tu biblioteca, con «Deshacer» en el aviso. En Ajustes › Cuenta y sincronización › Steam: «Actualizar sola» (en cada dispositivo), «Actualizar ahora» y «Desvincular Steam».
@@ -120,6 +121,8 @@ Cambios de GameAgenda por versión. Cada hito cierra una versión SemVer 0.x (§
 
 ### Corregido
 
+- **Con Steam vinculado se perdían platinados** (29-11-2026, en la rama `steam-parte-4`; DECISIONES §10.61): si pasabas más de 14 días sin abrir la app, o vinculabas la cuenta y cancelabas el resumen, los platinados de antes no se marcaban nunca solos. Ahora cada dispositivo repasa desde su último repaso completo.
+- **La prueba intermitente del CI** (29-11-2026; DECISIONES §10.62): `boot.spec.ts:273` dependía de la velocidad del equipo.
 - **La cápsula del móvil en los textos legales** (20-11-2026, en producción; DECISIONES §10.51): «Ajustes» no se veía (blanco sobre blanco), la píldora se quedaba bajo «Mi lista» y a la derecha sobraba un hueco. Las listas de los textos legales tampoco llevaban viñetas.
 - **El Service Worker servía la app en las navegaciones a `/api/`** (19-11-2026, en la rama `steam-parte-2`; ADR-012): con la app instalada, abrir una dirección de la micro-API en el mismo navegador enseñaba la app. Lo encontró el E2E de la vuelta del login de Steam, que es una navegación. Ahora van a la red.
 - **Intro apuntaba otro juego** (16-11-2026, revisión; DECISIONES §10.46). Si se elegía una fila con ↑/↓ antes de que llegaran los resultados de la última tecla, Intro apuntaba la primera de los nuevos. Ahora apunta la elegida, o nada si ya no está.
